@@ -1,0 +1,225 @@
+--// Remake by Nicoh 
+local TweenService = game:GetService("TweenService")
+local ScreenGui = Instance.new("ScreenGui")
+local ToggleButton = Instance.new("TextButton")
+local MainFrame = Instance.new("Frame")
+local UICornerMain = Instance.new("UICorner")
+local HeaderFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Subtitle = Instance.new("TextLabel")
+local UIStrokeMain = Instance.new("UIStroke")
+local UIListLayout = Instance.new("UIListLayout")
+local UIPadding = Instance.new("UIPadding")
+local ToggleUICorner = Instance.new("UICorner")
+local ToggleUIStroke = Instance.new("UIStroke")
+
+--// Enable GUI
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Name = "NicohDebugUi"
+
+--// Helper to style text (Fredoka One, white, no stroke)
+local function styleText(obj, textSize)
+	obj.Font = Enum.Font.FredokaOne
+	obj.TextColor3 = Color3.fromRGB(255,255,255)
+	obj.TextStrokeTransparency = 1 -- no stroke
+	if textSize then obj.TextSize = textSize end
+end
+
+--// Toggle Button (Circle)
+ToggleButton.Parent = ScreenGui
+ToggleButton.Size = UDim2.new(0, 70, 0, 70)
+ToggleButton.AnchorPoint = Vector2.new(0.5, 0) -- center horizontally
+ToggleButton.Position = UDim2.new(0.5, 0, 0, 20) -- middle top, slightly lowered
+ToggleButton.Text = "Feitan Hub"
+ToggleButton.BackgroundColor3 = Color3.fromRGB(30,30,30)
+ToggleButton.AutoButtonColor = true
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+styleText(ToggleButton, 16)
+
+ToggleUICorner.Parent = ToggleButton
+ToggleUICorner.CornerRadius = UDim.new(1,0)
+ToggleUIStroke.Parent = ToggleButton
+ToggleUIStroke.Color = Color3.fromRGB(255,255,255)
+ToggleUIStroke.Thickness = 1
+ToggleUIStroke.Transparency = 0
+ToggleUIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+--// Toggle Button Text Fade Animation
+task.spawn(function()
+	local colors = {
+		Color3.fromRGB(255, 255, 255),
+		Color3.fromRGB(200, 200, 200),
+		Color3.fromRGB(150, 150, 150)
+	}
+	while true do
+		for _, targetColor in ipairs(colors) do
+			local tween = TweenService:Create(ToggleButton, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+				TextColor3 = targetColor
+			})
+			tween:Play()
+			task.wait(0.6)
+		end
+	end
+end)
+
+--// Main Frame
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 250, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+MainFrame.BackgroundTransparency = 0.25
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+UICornerMain.Parent = MainFrame
+UIStrokeMain.Parent = MainFrame
+UIStrokeMain.Color = Color3.fromRGB(255,255,255)
+UIStrokeMain.Thickness = 1
+
+--// UIScale for shrink animation
+local scale = Instance.new("UIScale")
+scale.Parent = MainFrame
+scale.Scale = 0
+
+--// Header (Title + Subtitle grouped manually)
+HeaderFrame.Parent = MainFrame
+HeaderFrame.BackgroundTransparency = 1
+HeaderFrame.Size = UDim2.new(1,0,0,60)
+
+Title.Parent = HeaderFrame
+Title.Size = UDim2.new(1,0,0,30)
+Title.Position = UDim2.new(0,0,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = "Feitan Hub Menu"
+styleText(Title, 22)
+
+Subtitle.Parent = HeaderFrame
+Subtitle.Size = UDim2.new(1,0,0,20)
+Subtitle.Position = UDim2.new(0,0,0,28) -- tightly below Title
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "Made by FeitanScripter"
+styleText(Subtitle, 14)
+
+--// Layout
+UIListLayout.Parent = MainFrame
+UIListLayout.Padding = UDim.new(0,1)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+UIListLayout.FillDirection = Enum.FillDirection.Vertical
+
+HeaderFrame.LayoutOrder = 0
+
+UIPadding.Parent = MainFrame
+UIPadding.PaddingTop = UDim.new(0, 10)
+UIPadding.PaddingBottom = UDim.new(0, 10)
+
+--// Button Creator with Animation
+local function createButton(text, callback)
+	local btn = Instance.new("TextButton")
+	btn.Parent = MainFrame
+	btn.Size = UDim2.new(0.9, 0, 0, 40)
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.LayoutOrder = 2
+	btn.AutoButtonColor = true
+
+	-- text styled like Title (Fredoka, white, no stroke)
+	styleText(btn, 16)
+	btn.Text = text
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Parent = btn
+	stroke.Color = Color3.fromRGB(255,255,255)
+	stroke.Thickness = 1
+
+	local corner = Instance.new("UICorner")
+	corner.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		-- Particle effect
+		local particle = Instance.new("ParticleEmitter")
+		particle.Texture = "rbxassetid://241837157"
+		particle.Lifetime = NumberRange.new(0.3)
+		particle.Rate = 100
+		particle.Speed = NumberRange.new(2)
+		particle.SpreadAngle = Vector2.new(360,360)
+		particle.Parent = btn
+		particle:Emit(20)
+		game.Debris:AddItem(particle, 0.5)
+
+		-- Shrink + bounce animation
+		local originalSize = btn.Size
+		local shrinkTween = TweenService:Create(btn, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(originalSize.X.Scale, originalSize.X.Offset - 5, originalSize.Y.Scale, originalSize.Y.Offset - 5)
+		})
+		shrinkTween:Play()
+		shrinkTween.Completed:Connect(function()
+			local bounceTween = TweenService:Create(btn, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				Size = originalSize
+			})
+			bounceTween:Play()
+		end)
+
+		if callback then
+			callback()
+		end
+	end)
+end
+
+--// Buttons
+createButton("Zysume Hub", function() 
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/ZusumeHub/ZusumeHub/refs/heads/main/UpdateZysume"))()
+end)
+
+createButton("Trade Freezer", function()
+
+end)
+
+createButton("Dark Spawner", function() 
+	loadstring(game:HttpGet("https://gitlab.com/darkiedarkie/dark/-/raw/main/Spawner.lua"))()
+end)
+
+createButton("Egg Randomizer", function() 
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Neitanscript/asdaxdwax/refs/heads/main/xawdwxdawxdxwd"))()
+end)
+
+createButton("Auto Gift", function() 
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/Neitanscript/dxawdxawdxaasdasw/refs/heads/main/everybodadwsdw"))()
+end)
+
+--// Toggle Animation
+local isOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+	isOpen = not isOpen
+
+	if isOpen then
+		MainFrame.Visible = true
+		scale.Scale = 0
+		MainFrame.BackgroundTransparency = 1
+
+		TweenService:Create(scale, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Scale = 1
+		}):Play()
+
+		TweenService:Create(MainFrame, TweenInfo.new(0.4), {
+			BackgroundTransparency = 0.25
+		}):Play()
+	else
+		local shrinkTween = TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Scale = 0
+		})
+		local fadeTween = TweenService:Create(MainFrame, TweenInfo.new(0.3), {
+			BackgroundTransparency = 1
+		})
+
+		shrinkTween:Play()
+		fadeTween:Play()
+
+		shrinkTween.Completed:Connect(function()
+			MainFrame.Visible = false
+		end)
+	end
+end)
